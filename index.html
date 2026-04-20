@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Cara & Anthony | 08.27.27</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Cinzel:wght@400;600&family=Lato:wght@300;400&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body { background: #2C1040; font-family: 'Lato', sans-serif; overflow-x: hidden; }
+
+    @keyframes floatUp {
+      0%   { transform: translateY(110%) rotate(0deg); opacity: 0; }
+      8%   { opacity: 0.5; }
+      92%  { opacity: 0.35; }
+      100% { transform: translateY(-120px) rotate(480deg); opacity: 0; }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0; transform: scale(0.3); }
+      50%      { opacity: 1; transform: scale(1.5); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes ringPulse {
+      0%, 100% { opacity: 0.25; transform: translate(-50%, -50%) scale(1); }
+      50%      { opacity: 0.55; transform: translate(-50%, -50%) scale(1.05); }
+    }
+    .anim-fadein { animation: fadeUp 0.45s ease both; }
+
+    /* Navbar scrollbar hide */
+    .nav-scroll { overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+    .nav-scroll::-webkit-scrollbar { display: none; }
+
+    /* Select reset */
+    select { background-image: none; }
+    select option { background: #2C1040; color: #FDF7EE; }
+
+    /* Radio accent */
+    input[type="radio"] { accent-color: #C9A84C; }
+
+    /* Smooth hover transitions */
+    a { transition: opacity 0.2s; }
+    a:hover { opacity: 0.85; }
+
+    button:active { transform: scale(0.98); }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    const C = {
+      linen:      "#FAF3E3",
+      linenMid:   "#F2E6CC",
+      linenDeep:  "#E5D0A8",
+      melon:      "#E07B5A",
+      melonLt:    "#ECA080",
+      melonDp:    "#C45E3E",
+      gold:       "#C9A84C",
+      goldLt:     "#E2C472",
+      plum:       "#2C1040",
+      plumMid:    "#3E1658",
+      magenta:    "#B83265",
+      cream:      "#FDF7EE",
+      creamMid:   "rgba(253,247,238,0.75)",
+      creamDim:   "rgba(253,247,238,0.45)",
+      white:      "#FFFFFF",
+      textDark:   "#3A2010",
+      textMid:    "#6B4520",
+    };
+
+    /* ── Shared components ──────────────────────────── */
+
+    function Navbar({ goTo, active }) {
+      const base = {
+        fontFamily: "'Cinzel', serif", fontSize: "0.58rem", letterSpacing: "0.1em",
+        textTransform: "uppercase", background: "none", border: "none",
+        color: "rgba(253,247,238,0.6)", cursor: "pointer", padding: "0.42rem 0.65rem",
+        borderRadius: 50, whiteSpace: "nowrap", flexShrink: 0,
+      };
+      const activeS = { ...base, color: C.goldLt, background: "rgba(201,168,76,0.12)" };
+      const homeS   = { ...base, color: C.goldLt, border: "1px solid rgba(201,168,76,0.38)", marginRight: "0.4rem" };
+
+      return (
+        <nav style={{ position: "sticky", top: 0, zIndex: 100, background: "rgba(28,6,44,0.97)", backdropFilter: "blur(12px)", borderBottom: "1px solid rgba(201,168,76,0.22)" }}>
+          <div className="nav-scroll" style={{ display: "flex", alignItems: "center", padding: "0.5rem 0.8rem", maxWidth: 720, margin: "0 auto", gap: "0.15rem" }}>
+            <button style={homeS} onClick={() => goTo("cover")}>⌂ Home</button>
+            {[["home","Home"],["rsvp","RSVP"],["gifts","Gifts"],["reception","Reception"],["pictures","Photos"]].map(([id, lbl]) => (
+              <button key={id} style={active === id ? activeS : base} onClick={() => goTo(id)}>{lbl}</button>
+            ))}
+          </div>
+        </nav>
+      );
+    }
+
+    function PageHeader({ eyebrow, title }) {
+      return (
+        <div style={{ textAlign: "center", marginBottom: "2.2rem" }}>
+          <span style={{ fontFamily: "'Cinzel', serif", fontSize: "0.56rem", letterSpacing: "0.38em", color: C.gold, textTransform: "uppercase", display: "block", marginBottom: "0.55rem" }}>{eyebrow}</span>
+          <h2 style={{ fontFamily: "'Great Vibes', cursive", fontSize: "clamp(2.5rem, 9vw, 4rem)", color: C.melonLt, lineHeight: 1.1 }}>{title}</h2>
+          <div style={{ width: 58, height: 2, background: `linear-gradient(90deg, transparent, ${C.magenta}, transparent)`, margin: "0.9rem auto 0" }} />
+        </div>
+      );
+    }
+
+    function Card({ children, style }) {
+      return (
+        <div style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(201,168,76,0.18)", borderRadius: 16, padding: "1.4rem", marginBottom: "1.1rem", ...style }}>
+          {children}
+        </div>
+      );
+    }
+
+    function CardLabel({ children }) {
+      return <span style={{ fontFamily: "'Cinzel', serif", fontSize: "0.6rem", letterSpacing: "0.22em", color: C.gold, textTransform: "uppercase", display: "block", marginBottom: "0.5rem" }}>{children}</span>;
+    }
+
+    function CardText({ children, style }) {
+      return <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "1.12rem", color: C.creamMid, lineHeight: 1.65, ...style }}>{children}</p>;
+    }
+
+    function Timeline({ items }) {
+      return (
+        <div style={{ position: "relative", paddingLeft: "1.6rem" }}>
+          <div style={{ position: "absolute", left: 0, top: 4, bottom: 4, width: 2, background: `linear-gradient(180deg, ${C.gold}, ${C.magenta})`, borderRadius: 2 }} />
+          {items.map((item, i) => (
+            <div key={i} style={{ position: "relative", marginBottom: i < items.length - 1 ? "1.5rem" : 0 }}>
+              <div style={{ position: "absolute", left: "-2.05rem", top: "0.35rem", width: 13, height: 13, background: C.gold, borderRadius: "50%", border: "2px solid #1E0830" }} />
+              <span style={{ fontFamily: "'Cinzel', serif", fontSize: "0.6rem", letterSpacing: "0.14em", color: C.gold, display: "block", marginBottom: "0.1rem" }}>{item.time}</span>
+              <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "1.18rem", color: C.cream }}>{item.event}</div>
+              {item.sub && <div style={{ fontFamily: "'Lato', sans-serif", fontSize: "0.7rem", color: C.creamDim, marginTop: "0.1rem" }}>{item.sub}</div>}
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    function BtnMain({ children, onClick, style }) {
+      return (
+        <button onClick={onClick} style={{
+          padding: "0.95rem 1.8rem", background: `linear-gradient(135deg, ${C.melonDp}, ${C.melon}, ${C.melonLt})`,
+          color: C.white, fontFamily: "'Cinzel', serif", fontSize: "0.72rem",
+          letterSpacing: "0.22em", textTransform: "uppercase", border: "none",
+          borderRadius: 50, cursor: "pointer", boxShadow: "0 6px 24px rgba(224,123,90,0.32)", display: "block", ...style
+        }}>{children}</button>
+      );
+    }
+
+    function AttireBadge() {
+      return (
+        <div style={{ display: "inline-flex", alignItems: "center", background: "rgba(224,123,90,0.14)", border: `1px solid ${C.melon}`, borderRadius: 50, padding: "0.35rem 0.9rem", marginBottom: "0.8rem", fontFamily: "'Cinzel', serif", fontSize: "0.58rem", letterSpacing: "0.15em", color: C.melonLt, textTransform: "uppercase" }}>
+          ✦ Wedding Appropriate Attire
+        </div>
+      );
+    }
+
+    /* ── Cover page ─────────────────────────────────── */
+
+    function CoverPage({ goTo }) {
+      const [t, setT] = useState({ d:"---", h:"--", m:"--", s:"--" });
+      const ref = useRef(null);
+
+      useEffect(() => {
+        const tick = () => {
+          const diff = new Date("2027-08-27T14:00:00") - new Date();
+          if (diff <= 0) { setT({ d:"000", h:"00", m:"00", s:"00" }); return; }
+          setT({
+            d: String(Math.floor(diff/86400000)).padStart(3,"0"),
+            h: String(Math.floor(diff%86400000/3600000)).padStart(2,"0"),
+            m: String(Math.floor(diff%3600000/60000)).padStart(2,"0"),
+            s: String(Math.floor(diff%60000/1000)).padStart(2,"0"),
+          });
+        };
+        tick(); const id = setInterval(tick, 1000); return () => clearInterval(id);
+      }, []);
+
+      useEffect(() => {
+        if (!ref.current) return;
+        const colors = [C.gold, C.goldLt, C.melon, C.melonLt, "#FAF3E3"];
+        for (let i = 0; i < 20; i++) {
+          const el = document.createElement("div");
+          const s = Math.random() * 12 + 5;
+          Object.assign(el.style, {
+            position:"absolute", borderRadius:"50% 0 50% 0", opacity:0,
+            width:s+"px", height:s+"px", left:Math.random()*100+"%",
+            background: colors[Math.floor(Math.random()*colors.length)],
+            animation:`floatUp ${Math.random()*9+8}s ${Math.random()*12}s linear infinite`,
+            pointerEvents:"none",
+          });
+          ref.current.appendChild(el);
+        }
+        for (let i = 0; i < 35; i++) {
+          const el = document.createElement("div");
+          const s = Math.random()*4+2;
+          Object.assign(el.style, {
+            position:"absolute", borderRadius:"50%", opacity:0,
+            width:s+"px", height:s+"px",
+            left:Math.random()*100+"%", top:Math.random()*100+"%",
+            background: Math.random()>0.5 ? C.gold : C.melon,
+            animation:`twinkle ${Math.random()*3+2}s ${Math.random()*5}s ease-in-out infinite`,
+            pointerEvents:"none",
+          });
+          ref.current.appendChild(el);
+        }
+      }, []);
+
+      const pill = {
+        fontFamily:"'Cinzel',serif", fontSize:"0.58rem", letterSpacing:"0.14em",
+        textTransform:"uppercase", background:"rgba(60,24,10,0.08)",
+        border:"1px solid rgba(201,168,76,0.45)", color:C.textDark,
+        borderRadius:50, padding:"0.4rem 0.95rem", cursor:"pointer",
+      };
+
+      return (
+        <div ref={ref} style={{
+          position:"relative", minHeight:"100vh",
+          background:"linear-gradient(155deg,#FAF3E3 0%,#F5EAD0 40%,#EDDDBF 75%,#E5D0A8 100%)",
+          display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center",
+          overflow:"hidden", textAlign:"center", padding:"2.5rem 2rem",
+        }}>
+          {/* Linen weave texture */}
+          <div style={{ position:"absolute", inset:0, pointerEvents:"none",
+            backgroundImage:"repeating-linear-gradient(0deg,rgba(201,168,76,0.06) 0px,transparent 1px,transparent 4px),repeating-linear-gradient(90deg,rgba(201,168,76,0.06) 0px,transparent 1px,transparent 4px)"
+          }} />
+          {/* Rings */}
+          {[340,540,740].map((sz,i) => (
+            <div key={sz} style={{ position:"absolute", borderRadius:"50%", border:"1px solid rgba(201,168,76,0.2)", width:sz, height:sz, left:"50%", top:"50%", animation:`ringPulse 5s ${i*2}s ease-in-out infinite`, pointerEvents:"none" }} />
+          ))}
+
+          <div style={{ position:"relative", zIndex:10, maxWidth:500, width:"100%" }}>
+            <span style={{ fontFamily:"'Cinzel',serif", fontSize:"0.6rem", letterSpacing:"0.42em", color:C.gold, textTransform:"uppercase", display:"block", marginBottom:"1.4rem", animation:"fadeUp 1.2s 0.2s ease both", opacity:0 }}>
+              You Are Cordially Invited
+            </span>
+
+            <div style={{ animation:"fadeUp 1.4s 0.4s ease both", opacity:0 }}>
+              <span style={{ fontFamily:"'Great Vibes',cursive", fontSize:"clamp(4rem,14vw,7.5rem)", color:C.melon, lineHeight:1.05, textShadow:"0 3px 20px rgba(224,123,90,0.2)", display:"block" }}>Cara</span>
+              <span style={{ fontFamily:"'Great Vibes',cursive", fontSize:"clamp(2.5rem,9vw,4.5rem)", color:C.melonLt, display:"block", lineHeight:1.1 }}>&amp;</span>
+              <span style={{ fontFamily:"'Great Vibes',cursive", fontSize:"clamp(4rem,14vw,7.5rem)", color:C.melon, lineHeight:1.05, textShadow:"0 3px 20px rgba(224,123,90,0.2)", display:"block" }}>Anthony</span>
+            </div>
+
+            <div style={{ display:"flex", alignItems:"center", gap:"0.8rem", justifyContent:"center", margin:"1.4rem 0", animation:"fadeUp 1.2s 0.78s ease both", opacity:0 }}>
+              <div style={{ flex:1, height:1, background:`linear-gradient(90deg,transparent,${C.gold},transparent)` }} />
+              <span style={{ fontSize:"1rem", color:C.gold }}>✦</span>
+              <div style={{ flex:1, height:1, background:`linear-gradient(90deg,${C.gold},transparent)` }} />
+            </div>
+
+            <p style={{ fontFamily:"'Cormorant Garamond',serif", fontWeight:300, fontSize:"clamp(1.3rem,4.5vw,1.85rem)", letterSpacing:"0.18em", color:C.textDark, animation:"fadeUp 1.2s 0.92s ease both", opacity:0 }}>
+              August 27, 2027
+            </p>
+            <p style={{ fontFamily:"'Lato',sans-serif", fontSize:"0.7rem", letterSpacing:"0.22em", color:C.textMid, textTransform:"uppercase", marginTop:"0.45rem", animation:"fadeUp 1.2s 1.06s ease both", opacity:0 }}>
+              The Baptist Center Church · Charlotte, NC
+            </p>
+
+            {/* Countdown */}
+            <div style={{ display:"flex", gap:"1.4rem", justifyContent:"center", margin:"1.8rem 0 0.3rem", animation:"fadeUp 1.2s 1.2s ease both", opacity:0 }}>
+              {[["d","Days"],["h","Hrs"],["m","Min"],["s","Sec"]].map(([k,lbl]) => (
+                <div key={k} style={{ textAlign:"center" }}>
+                  <span style={{ fontFamily:"'Cinzel',serif", fontSize:"1.75rem", fontWeight:600, color:C.melon, display:"block", lineHeight:1 }}>{t[k]}</span>
+                  <span style={{ fontFamily:"'Lato',sans-serif", fontSize:"0.52rem", letterSpacing:"0.2em", color:C.textMid, textTransform:"uppercase" }}>{lbl}</span>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ animation:"fadeUp 1.2s 1.34s ease both", opacity:0 }}>
+              <button onClick={() => goTo("rsvp")} style={{
+                display:"inline-block", marginTop:"1.6rem", padding:"1rem 3.2rem",
+                background:`linear-gradient(135deg,${C.melonDp},${C.melon},${C.melonLt})`,
+                color:C.white, fontFamily:"'Cinzel',serif", fontSize:"0.78rem",
+                letterSpacing:"0.28em", textTransform:"uppercase", border:"none",
+                borderRadius:50, cursor:"pointer", boxShadow:"0 8px 32px rgba(224,123,90,0.38)",
+              }}>RSVP</button>
+            </div>
+
+            <div style={{ display:"flex", flexWrap:"wrap", gap:"0.5rem", justifyContent:"center", marginTop:"1.3rem", animation:"fadeUp 1.2s 1.5s ease both", opacity:0 }}>
+              {[["home","Home"],["gifts","Gifts"],["reception","Reception"],["pictures","Photos"]].map(([id,lbl]) => (
+                <button key={id} style={pill} onClick={() => goTo(id)}>{lbl}</button>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* ── Home page ───────────────────────────────────── */
+
+    function HomePage({ goTo }) {
+      return (
+        <div>
+          <Navbar goTo={goTo} active="home" />
+          <div className="anim-fadein" style={{ background:"linear-gradient(180deg,#1E0830 0%,#2C1040 45%,#1E0830 100%)", minHeight:"calc(100vh - 52px)", padding:"2rem 1.4rem 4rem", maxWidth:720, margin:"0 auto" }}>
+            <PageHeader eyebrow="Welcome" title="Cara & Anthony" />
+            <p style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:"1rem", color:C.creamDim, textAlign:"center", marginTop:"-1.6rem", marginBottom:"2rem" }}>August 27, 2027</p>
+
+            <Card>
+              <span style={{ fontSize:"1.8rem", display:"block", marginBottom:"0.6rem" }}>💒</span>
+              <CardLabel>Ceremony Venue</CardLabel>
+              <CardText>The Baptist Center Church<br />Charlotte, North Carolina</CardText>
+              <a href="https://maps.google.com?q=Baptist+Center+Church+Charlotte+NC" target="_blank" rel="noopener noreferrer"
+                style={{ display:"inline-block", marginTop:"0.8rem", color:C.goldLt, fontFamily:"'Cinzel',serif", fontSize:"0.62rem", letterSpacing:"0.15em", textTransform:"uppercase", textDecoration:"none", borderBottom:"1px solid rgba(201,168,76,0.4)" }}>
+                Get Directions →
+              </a>
+            </Card>
+
+            <Card>
+              <span style={{ fontSize:"1.8rem", display:"block", marginBottom:"0.6rem" }}>🗓️</span>
+              <CardLabel>Day-of Schedule</CardLabel>
+              <Timeline items={[
+                { time:"2:00 PM",               event:"Wedding Ceremony",    sub:"The Baptist Center Church" },
+                { time:"2:45 PM",               event:"Formal Photography",  sub:"All guests welcome to join" },
+                { time:"Immediately Following", event:"Reception",           sub:"Dinner, dancing & celebration!" },
+              ]} />
+            </Card>
+
+            <Card>
+              <span style={{ fontSize:"1.8rem", display:"block", marginBottom:"0.6rem" }}>👗</span>
+              <CardLabel>Dress Code</CardLabel>
+              <AttireBadge />
+              <CardText>Dress in your finest — elegant, festive, and beautiful. Vibrant, celebratory colors are very much encouraged!</CardText>
+            </Card>
+
+            <div style={{ textAlign:"center", marginTop:"1.8rem" }}>
+              <BtnMain onClick={() => goTo("rsvp")} style={{ margin:"0 auto", maxWidth:260 }}>RSVP Now ✦</BtnMain>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* ── RSVP page ───────────────────────────────────── */
+
+    function RSVPPage({ goTo }) {
+      const [form, setForm] = useState({ name:"", email:"", count:"", attending:"", meal:"", notes:"" });
+      const [submitted, setSubmitted] = useState(false);
+      const set = k => e => setForm(f => ({ ...f, [k]: e.target.value }));
+
+      const submit = () => {
+        if (!form.name.trim()) { alert("Please enter your name."); return; }
+        if (!form.attending)   { alert("Please let us know if you can attend."); return; }
+        setSubmitted(true);
+      };
+
+      const inputS = {
+        width:"100%", background:"rgba(255,255,255,0.05)", border:"1px solid rgba(201,168,76,0.28)",
+        borderRadius:10, padding:"0.78rem 1rem", color:C.cream,
+        fontFamily:"'Cormorant Garamond',serif", fontSize:"1.1rem", outline:"none",
+        WebkitAppearance:"none", appearance:"none",
+      };
+      const labelS = { display:"block", fontFamily:"'Cinzel',serif", fontSize:"0.58rem", letterSpacing:"0.2em", color:C.gold, textTransform:"uppercase", marginBottom:"0.4rem" };
+
+      const RadioOpt = ({ name, value, label, state }) => (
+        <label style={{ display:"flex", alignItems:"center", gap:"0.7rem", background:"rgba(255,255,255,0.04)", border:`1px solid ${state===value ? C.gold : "rgba(201,168,76,0.18)"}`, borderRadius:10, padding:"0.7rem 1rem", cursor:"pointer" }}>
+          <input type="radio" name={name} value={value} checked={state===value} onChange={set(name)} style={{ width:16, height:16, flexShrink:0 }} />
+          <span style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:"1.1rem", color:C.cream }}>{label}</span>
+        </label>
+      );
+
+      return (
+        <div>
+          <Navbar goTo={goTo} active="rsvp" />
+          <div className="anim-fadein" style={{ background:"linear-gradient(180deg,#1E0830 0%,#2C1040 45%,#1E0830 100%)", minHeight:"calc(100vh - 52px)", padding:"2rem 1.4rem 4rem", maxWidth:720, margin:"0 auto" }}>
+            <PageHeader eyebrow="Kindly Reply by August 1, 2027" title="RSVP" />
+            <Card>
+              {!submitted ? (
+                <div>
+                  <div style={{ marginBottom:"1.15rem" }}>
+                    <label style={labelS}>Your Full Name</label>
+                    <input style={inputS} placeholder="First and last name" value={form.name} onChange={set("name")} />
+                  </div>
+                  <div style={{ marginBottom:"1.15rem" }}>
+                    <label style={labelS}>Email Address</label>
+                    <input style={inputS} type="email" placeholder="your@email.com" value={form.email} onChange={set("email")} />
+                  </div>
+                  <div style={{ marginBottom:"1.15rem" }}>
+                    <label style={labelS}>Number of Guests</label>
+                    <select style={inputS} value={form.count} onChange={set("count")}>
+                      <option value="">— Select —</option>
+                      <option value="1">1 — Just me</option>
+                      <option value="2">2 Guests</option>
+                      <option value="3">3 Guests</option>
+                      <option value="4">4 Guests</option>
+                    </select>
+                  </div>
+                  <div style={{ marginBottom:"1.15rem" }}>
+                    <label style={labelS}>Will you be attending?</label>
+                    <div style={{ display:"flex", flexDirection:"column", gap:"0.5rem" }}>
+                      <RadioOpt name="attending" value="yes" label="🥂 Joyfully accepts"     state={form.attending} />
+                      <RadioOpt name="attending" value="no"  label="💌 Regretfully declines" state={form.attending} />
+                    </div>
+                  </div>
+                  <div style={{ marginBottom:"1.15rem" }}>
+                    <label style={labelS}>Entrée Choice</label>
+                    <div style={{ display:"flex", flexDirection:"column", gap:"0.5rem" }}>
+                      <RadioOpt name="meal" value="fish"    label="🐟 Fish"    state={form.meal} />
+                      <RadioOpt name="meal" value="beef"    label="🥩 Beef"    state={form.meal} />
+                      <RadioOpt name="meal" value="chicken" label="🍗 Chicken" state={form.meal} />
+                    </div>
+                  </div>
+                  <div style={{ marginBottom:"1.3rem" }}>
+                    <label style={labelS}>Dietary Notes / Allergies</label>
+                    <textarea style={{ ...inputS, resize:"none" }} rows={2} placeholder="Any dietary restrictions or special requests..." value={form.notes} onChange={set("notes")} />
+                  </div>
+                  <BtnMain onClick={submit} style={{ width:"100%" }}>Send My RSVP ✦</BtnMain>
+                </div>
+              ) : (
+                <div className="anim-fadein" style={{ textAlign:"center", padding:"1rem 0 1.5rem" }}>
+                  <span style={{ fontSize:"3rem", display:"block", marginBottom:"0.9rem" }}>🎊</span>
+                  <h3 style={{ fontFamily:"'Great Vibes',cursive", fontSize:"2.8rem", color:C.melonLt, marginBottom:"0.6rem" }}>We can't wait!</h3>
+                  <p style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:"1.1rem", color:C.creamMid, lineHeight:1.6 }}>
+                    Thank you, {form.name || "dear guest"}!<br />Cara &amp; Anthony are so thrilled to celebrate with you.<br />See you August 27th, 2027!
+                  </p>
+                  <div style={{ display:"flex", flexDirection:"column", gap:"0.7rem", marginTop:"1.5rem", alignItems:"center" }}>
+                    <BtnMain onClick={() => goTo("home")} style={{ maxWidth:260 }}>View Wedding Details</BtnMain>
+                    <button onClick={() => goTo("reception")} style={{ maxWidth:260, width:"100%", padding:"0.85rem 1.7rem", borderRadius:50, background:"rgba(255,255,255,0.05)", border:"1px solid rgba(201,168,76,0.35)", color:C.cream, fontFamily:"'Cinzel',serif", fontSize:"0.66rem", letterSpacing:"0.15em", textTransform:"uppercase", cursor:"pointer" }}>
+                      Reception Info
+                    </button>
+                  </div>
+                </div>
+              )}
+            </Card>
+          </div>
+        </div>
+      );
+    }
+
+    /* ── Gifts page ──────────────────────────────────── */
+
+    function GiftsPage({ goTo }) {
+      const gifts = [
+        { icon:"🛍️", name:"Amazon Registry",   desc:'Search "Cara & Anthony" on Amazon Weddings', url:"https://www.amazon.com/wedding" },
+        { icon:"🎯", name:"Target Registry",    desc:"Find us at Target Wedding Registry",         url:"https://www.target.com/gift-registry/gift-giver" },
+        { icon:"💍", name:"Zola Registry",      desc:"Registry & honeymoon fund on Zola",          url:"https://www.zola.com" },
+      ];
+      return (
+        <div>
+          <Navbar goTo={goTo} active="gifts" />
+          <div className="anim-fadein" style={{ background:"linear-gradient(180deg,#1E0830 0%,#2C1040 45%,#1E0830 100%)", minHeight:"calc(100vh - 52px)", padding:"2rem 1.4rem 4rem", maxWidth:720, margin:"0 auto" }}>
+            <PageHeader eyebrow="Love & Generosity" title="Gift Registry" />
+            <Card style={{ textAlign:"center", marginBottom:"1.4rem" }}>
+              <CardText style={{ fontStyle:"italic", lineHeight:1.7 }}>
+                "Your presence at our wedding is the greatest gift of all. However, if you wish to honor us with a gift, we have registered at the following:"
+              </CardText>
+            </Card>
+            {gifts.map(g => (
+              <a key={g.name} href={g.url} target="_blank" rel="noopener noreferrer" style={{ display:"flex", alignItems:"center", gap:"1rem", background:"rgba(255,255,255,0.04)", border:"1px solid rgba(201,168,76,0.18)", borderRadius:16, padding:"1.2rem 1.3rem", marginBottom:"0.9rem", textDecoration:"none" }}>
+                <span style={{ fontSize:"2rem", flexShrink:0 }}>{g.icon}</span>
+                <div>
+                  <div style={{ fontFamily:"'Cinzel',serif", fontSize:"0.62rem", letterSpacing:"0.18em", color:C.gold, marginBottom:"0.25rem" }}>{g.name}</div>
+                  <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:"0.98rem", color:C.creamDim }}>{g.desc}</div>
+                </div>
+                <span style={{ marginLeft:"auto", color:C.gold, fontSize:"1.1rem", flexShrink:0 }}>→</span>
+              </a>
+            ))}
+            <Card style={{ textAlign:"center", marginTop:"0.3rem" }}>
+              <CardText style={{ color:C.creamDim, lineHeight:1.65 }}>
+                💌 Cards and cash gifts may also be presented at the reception. We are truly grateful for your love and support!
+              </CardText>
+            </Card>
+          </div>
+        </div>
+      );
+    }
+
+    /* ── Reception page ──────────────────────────────── */
+
+    function ReceptionPage({ goTo }) {
+      return (
+        <div>
+          <Navbar goTo={goTo} active="reception" />
+          <div className="anim-fadein" style={{ background:"linear-gradient(180deg,#1E0830 0%,#2C1040 45%,#1E0830 100%)", minHeight:"calc(100vh - 52px)", padding:"2rem 1.4rem 4rem", maxWidth:720, margin:"0 auto" }}>
+            <PageHeader eyebrow="Let the Celebration Begin" title="Reception" />
+
+            <Card>
+              <span style={{ fontSize:"1.8rem", display:"block", marginBottom:"0.6rem" }}>📍</span>
+              <CardLabel>Location</CardLabel>
+              <CardText>The Baptist Center Church<br />Charlotte, North Carolina</CardText>
+              <a href="https://maps.google.com?q=Baptist+Center+Church+Charlotte+NC" target="_blank" rel="noopener noreferrer"
+                style={{ display:"inline-block", marginTop:"0.8rem", color:C.goldLt, fontFamily:"'Cinzel',serif", fontSize:"0.62rem", letterSpacing:"0.15em", textTransform:"uppercase", textDecoration:"none", borderBottom:"1px solid rgba(201,168,76,0.4)" }}>
+                Get Directions →
+              </a>
+            </Card>
+
+            <Card>
+              <span style={{ fontSize:"1.8rem", display:"block", marginBottom:"0.6rem" }}>🎉</span>
+              <CardLabel>Reception Timeline</CardLabel>
+              <Timeline items={[
+                { time:"Immediately After Ceremony", event:"Reception Begins", sub:"Cocktail hour & mingling" },
+                { time:"Evening",                    event:"Dinner & Dancing",  sub:"Celebrate all night long!" },
+              ]} />
+            </Card>
+
+            <Card>
+              <span style={{ fontSize:"1.8rem", display:"block", marginBottom:"0.6rem" }}>🍽️</span>
+              <CardLabel>Dinner Menu</CardLabel>
+              <p style={{ fontFamily:"'Cormorant Garamond',serif", fontStyle:"italic", fontSize:"0.95rem", color:C.creamDim, marginBottom:"1rem" }}>Please select your entrée when you RSVP</p>
+              {[["🐟","Fish","Perfectly seasoned & beautifully plated"],["🥩","Beef","Tender & expertly prepared"],["🍗","Chicken","Juicy, flavorful & crowd-pleasing"]].map(([icon,name,desc]) => (
+                <div key={name} style={{ display:"flex", alignItems:"center", gap:"1rem", background:"rgba(255,255,255,0.04)", border:"1px solid rgba(201,168,76,0.13)", borderRadius:12, padding:"0.9rem 1.2rem", marginBottom:"0.65rem" }}>
+                  <span style={{ fontSize:"1.6rem", flexShrink:0 }}>{icon}</span>
+                  <div>
+                    <div style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:"1.15rem", color:C.cream }}>{name}</div>
+                    <div style={{ fontFamily:"'Lato',sans-serif", fontSize:"0.7rem", color:C.creamDim, marginTop:"0.1rem" }}>{desc}</div>
+                  </div>
+                </div>
+              ))}
+            </Card>
+
+            <Card>
+              <span style={{ fontSize:"1.8rem", display:"block", marginBottom:"0.6rem" }}>👗</span>
+              <CardLabel>Attire</CardLabel>
+              <AttireBadge />
+              <CardText>Dress to impress! Festive and vibrant colors are very welcome. Come ready to dance and make beautiful memories.</CardText>
+            </Card>
+
+            <div style={{ textAlign:"center", marginTop:"1.6rem" }}>
+              <BtnMain onClick={() => goTo("rsvp")} style={{ margin:"0 auto", maxWidth:260 }}>RSVP Now ✦</BtnMain>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /* ── Pictures page ───────────────────────────────── */
+
+    function PicturesPage({ goTo }) {
+      const share = () => {
+        const d = { title:"Cara & Anthony — August 27, 2027", text:"You're invited to the wedding of Cara & Anthony!", url: window.location.href };
+        if (navigator.share) { navigator.share(d).catch(() => {}); }
+        else { navigator.clipboard.writeText(window.location.href).then(() => alert("Link copied! Share it with your guests 💍")).catch(() => alert("Share this link: " + window.location.href)); }
+      };
+      return (
+        <div>
+          <Navbar goTo={goTo} active="pictures" />
+          <div className="anim-fadein" style={{ background:"linear-gradient(180deg,#1E0830 0%,#2C1040 45%,#1E0830 100%)", minHeight:"calc(100vh - 52px)", padding:"2rem 1.4rem 4rem", maxWidth:720, margin:"0 auto" }}>
+            <PageHeader eyebrow="Capture the Magic" title="Photos" />
+
+            <div style={{ background:"linear-gradient(135deg,rgba(224,123,90,0.12),rgba(201,168,76,0.09))", border:"1px solid rgba(201,168,76,0.26)", borderRadius:16, padding:"1.5rem", textAlign:"center", marginBottom:"1.2rem" }}>
+              <div style={{ fontFamily:"'Cinzel',serif", fontSize:"0.62rem", letterSpacing:"0.22em", color:C.gold, textTransform:"uppercase", marginBottom:"0.5rem" }}>📸 Share Your Photos</div>
+              <p style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:"1.05rem", color:C.creamMid, marginBottom:"1.2rem", lineHeight:1.55 }}>
+                Snap, share &amp; relive every magical moment! Upload your photos to our shared album so we can see the day through your beautiful eyes.
+              </p>
+              <div style={{ display:"flex", flexDirection:"column", gap:"0.7rem" }}>
+                <a href="https://photos.google.com/share" target="_blank" rel="noopener noreferrer" style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:"0.5rem", padding:"0.85rem 1.7rem", borderRadius:50, background:`linear-gradient(135deg,${C.gold},${C.goldLt})`, color:C.plum, fontFamily:"'Cinzel',serif", fontSize:"0.66rem", letterSpacing:"0.15em", textTransform:"uppercase", textDecoration:"none" }}>
+                  📷 Upload to Our Shared Album
+                </a>
+                <button onClick={share} style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:"0.5rem", padding:"0.85rem 1.7rem", borderRadius:50, background:"rgba(255,255,255,0.05)", border:"1px solid rgba(201,168,76,0.35)", color:C.cream, fontFamily:"'Cinzel',serif", fontSize:"0.66rem", letterSpacing:"0.15em", textTransform:"uppercase", cursor:"pointer" }}>
+                  🔗 Share This Wedding Page
+                </button>
+              </div>
+            </div>
+
+            <Card>
+              <CardLabel>Gallery — Coming Soon</CardLabel>
+              <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"0.9rem", margin:"0.8rem 0 1.2rem" }}>
+                {[["💒","Ceremony"],["💏","The Couple"],["🥂","Reception"],["💃","Dancing"]].map(([icon,lbl]) => (
+                  <div key={lbl} style={{ aspectRatio:"1", borderRadius:12, background:"rgba(255,255,255,0.04)", border:"1px dashed rgba(201,168,76,0.22)", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:"0.4rem", color:"rgba(253,247,238,0.32)", fontFamily:"'Cormorant Garamond',serif", fontSize:"0.85rem", textAlign:"center" }}>
+                    <span style={{ fontSize:"1.8rem" }}>{icon}</span>{lbl}
+                  </div>
+                ))}
+              </div>
+              <p style={{ fontStyle:"italic", textAlign:"center", fontFamily:"'Cormorant Garamond',serif", fontSize:"0.95rem", color:"rgba(253,247,238,0.35)" }}>
+                Beautiful photos will appear here after the big day!
+              </p>
+            </Card>
+
+            <Card>
+              <span style={{ fontSize:"1.8rem", display:"block", marginBottom:"0.6rem" }}>📷</span>
+              <CardLabel>Photo Session</CardLabel>
+              <Timeline items={[{ time:"2:45 PM", event:"Formal Photography", sub:"After the ceremony · all guests welcome" }]} />
+            </Card>
+
+            <Card style={{ textAlign:"center" }}>
+              <CardText style={{ color:"rgba(253,247,238,0.68)", lineHeight:1.7 }}>
+                📱 Tag your social media posts with<br />
+                <strong style={{ color:C.goldLt }}>#CaraAndAnthony827</strong><br />
+                so we can find and share every magical moment!
+              </CardText>
+            </Card>
+          </div>
+        </div>
+      );
+    }
+
+    /* ── Root App ────────────────────────────────────── */
+
+    function App() {
+      const [page, setPage] = useState("cover");
+      const goTo = id => { setPage(id); window.scrollTo({ top:0, behavior:"smooth" }); };
+      return (
+        <div style={{ minHeight:"100vh", background:"#2C1040" }}>
+          {page === "cover"     && <CoverPage     goTo={goTo} />}
+          {page === "home"      && <HomePage      goTo={goTo} />}
+          {page === "rsvp"      && <RSVPPage      goTo={goTo} />}
+          {page === "gifts"     && <GiftsPage     goTo={goTo} />}
+          {page === "reception" && <ReceptionPage goTo={goTo} />}
+          {page === "pictures"  && <PicturesPage  goTo={goTo} />}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
